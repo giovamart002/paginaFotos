@@ -1,0 +1,419 @@
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#faf7f4;
+  --surface:#ffffff;
+  --surface2:#f3ede6;
+  --border:#e8ddd4;
+  --accent:#d4735e;
+  --accent2:#b85a47;
+  --accent-light:#fdf0ed;
+  --teal:#3a8c7e;
+  --teal-light:#e8f5f2;
+  --text:#2c1f1a;
+  --muted:#9c8880;
+  --muted2:#c4b5ac;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+nav{
+  background:#ffffff;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;height:62px;
+  position:sticky;top:0;z-index:100;
+}
+.logo{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700;color:var(--accent);letter-spacing:0.1em}
+.logo span{color:var(--text)}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:0.85rem;letter-spacing:0.03em;transition:color 0.15s}
+.nav-links a:hover{color:var(--text)}
+.nav-links a.active{color:var(--accent);font-weight:500}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.btn-upload{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:8px 20px;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:500;letter-spacing:0.05em;cursor:pointer;transition:background 0.2s}
+.btn-upload:hover{background:var(--accent2)}
+.avatar-sm{width:36px;height:36px;border-radius:50%;border:2px solid var(--accent);background:var(--accent-light);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:0.72rem;font-weight:600}
+
+.main-layout{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:220px 1fr 280px;gap:2rem;padding:2rem}
+
+.sidebar-left{display:flex;flex-direction:column;gap:2px;position:sticky;top:82px;height:fit-content}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--muted);font-size:0.85rem;cursor:pointer;transition:all 0.15s;text-decoration:none}
+.sidebar-item:hover{background:var(--surface2);color:var(--text)}
+.sidebar-item.active{background:var(--accent-light);color:var(--accent);font-weight:500}
+.sidebar-item i{font-size:0.95rem;width:16px;text-align:center}
+.sidebar-divider{height:1px;background:var(--border);margin:0.6rem 0}
+.sidebar-label{font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted2);padding:0 12px;margin:0.4rem 0 0.2rem}
+
+.feed{display:flex;flex-direction:column}
+
+.filter-bar{display:flex;gap:0.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.filter-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:6px 16px;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:0.78rem;cursor:pointer;transition:all 0.15s}
+.filter-btn:hover{border-color:var(--accent);color:var(--accent)}
+.filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:500}
+
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.stat-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 10px;text-align:center}
+.stat-num{display:block;font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;color:var(--accent)}
+.stat-label{display:block;font-size:0.67rem;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px}
+
+.masonry{columns:2;column-gap:12px}
+.photo-card{break-inside:avoid;margin-bottom:12px;border-radius:10px;overflow:hidden;position:relative;cursor:pointer;background:var(--surface2)}
+.photo-card img{width:100%;display:block;transition:transform 0.4s ease}
+.photo-card:hover img{transform:scale(1.04)}
+.photo-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(44,31,26,0.65) 0%,transparent 55%);opacity:0;transition:opacity 0.3s;display:flex;flex-direction:column;justify-content:flex-end;padding:1rem}
+.photo-card:hover .photo-overlay{opacity:1}
+.photo-meta{display:flex;align-items:center;justify-content:space-between}
+.photo-author{display:flex;align-items:center;gap:8px}
+.author-avatar{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;font-size:0.62rem;font-weight:600;color:#fff;flex-shrink:0}
+.author-name{font-size:0.75rem;color:#fff;font-weight:400}
+.photo-actions{display:flex;gap:8px}
+.action-btn{background:rgba(255,255,255,0.18);border:none;border-radius:5px;color:#fff;padding:5px 9px;font-size:0.72rem;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background 0.15s;font-family:'DM Sans',sans-serif}
+.action-btn:hover{background:rgba(255,255,255,0.3)}
+.action-btn.liked{color:#ffb3a7}
+.photo-badge{position:absolute;top:10px;right:10px;background:var(--accent);color:#fff;font-size:0.63rem;font-weight:600;padding:3px 9px;border-radius:4px;letter-spacing:0.06em;text-transform:uppercase}
+.photo-badge.new-badge{background:var(--teal)}
+
+.sidebar-right{display:flex;flex-direction:column;gap:1.25rem}
+.widget-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem}
+.widget-title{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:700;color:var(--text);margin-bottom:1rem;letter-spacing:0.03em}
+
+.tag-list{display:flex;flex-direction:column;gap:0}
+.tag-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:padding-left 0.15s}
+.tag-row:last-child{border-bottom:none}
+.tag-row:hover{padding-left:4px}
+.tag-name{font-size:0.82rem;color:var(--text)}
+.tag-name span{color:var(--accent)}
+.tag-count{font-size:0.72rem;color:var(--muted)}
+
+.suggest-list{display:flex;flex-direction:column;gap:0.85rem}
+.suggest-row{display:flex;align-items:center;justify-content:space-between}
+.suggest-info{display:flex;align-items:center;gap:10px}
+.suggest-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:600;color:#fff;flex-shrink:0}
+.suggest-name{font-size:0.82rem;font-weight:500;color:var(--text)}
+.suggest-specialty{font-size:0.7rem;color:var(--muted)}
+.btn-follow{background:transparent;border:1px solid var(--border);color:var(--accent);border-radius:5px;padding:4px 12px;font-size:0.72rem;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.15s}
+.btn-follow:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-follow.following{color:var(--muted);border-color:var(--border)}
+
+.challenge-bar{background:var(--surface2);border-radius:4px;height:6px;margin:0.65rem 0 0.4rem;overflow:hidden}
+.challenge-fill{background:var(--teal);height:100%;width:68%;border-radius:4px}
+
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(44,31,26,0.5);z-index:200;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:2rem;width:500px;max-width:90vw}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:700;color:var(--text)}
+.close-btn{background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;line-height:1}
+.upload-zone{border:1.5px dashed var(--accent);border-radius:10px;padding:2.5rem 1.5rem;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:1.25rem;background:var(--accent-light)}
+.upload-zone:hover{background:#fce8e4}
+.upload-icon{font-size:2rem;color:var(--accent);margin-bottom:0.6rem}
+.upload-text{font-size:0.85rem;color:var(--muted)}
+.upload-text strong{color:var(--accent);font-weight:500}
+.form-row{margin-bottom:0.9rem}
+.form-label{display:block;font-size:0.75rem;color:var(--muted);margin-bottom:5px;letter-spacing:0.03em}
+.form-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:0.85rem;outline:none;transition:border-color 0.15s}
+.form-input:focus{border-color:var(--accent)}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:0.9rem}
+.submit-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:7px;padding:11px;font-family:'DM Sans',sans-serif;font-size:0.875rem;font-weight:500;letter-spacing:0.04em;cursor:pointer;transition:background 0.2s;margin-top:0.5rem}
+.submit-btn:hover{background:var(--accent2)}
+
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:0.85rem 1.2rem;color:var(--text);font-size:0.83rem;z-index:300;opacity:0;transform:translateY(8px);transition:all 0.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.photo-card{animation:fadeUp 0.4s ease backwards}
+.photo-card:nth-child(1){animation-delay:0.05s}
+.photo-card:nth-child(2){animation-delay:0.1s}
+.photo-card:nth-child(3){animation-delay:0.15s}
+.photo-card:nth-child(4){animation-delay:0.2s}
+.photo-card:nth-child(5){animation-delay:0.25s}
+.photo-card:nth-child(6){animation-delay:0.3s}
+</style>
+
+<nav>
+  <div class="logo">Aper<span>tura</span></div>
+  <ul class="nav-links">
+    <li><a href="#" class="active">Explorar</a></li>
+    <li><a href="#">Colecciones</a></li>
+    <li><a href="#">Comunidad</a></li>
+    <li><a href="#">Talleres</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-upload" onclick="openModal()">+ Publicar</button>
+    <div class="avatar-sm">MC</div>
+  </div>
+</nav>
+
+<div class="main-layout">
+
+  <aside class="sidebar-left">
+    <a class="sidebar-item active" href="#"><i class="fa-solid fa-compass"></i> Explorar</a>
+    <a class="sidebar-item" href="#"><i class="fa-solid fa-house"></i> Inicio</a>
+    <a class="sidebar-item" href="#"><i class="fa-solid fa-bookmark"></i> Guardados</a>
+    <a class="sidebar-item" href="#"><i class="fa-solid fa-user"></i> Mi perfil</a>
+    <a class="sidebar-item" href="#"><i class="fa-solid fa-chart-line"></i> Estadísticas</a>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-label">Categorías</div>
+    <a class="sidebar-item" href="#"><i class="fa-solid fa-mountain-sun"></i> Paisaje</a>
+    <a class="sidebar-item" href="#"><i class="fa-solid fa-person"></i> Retrato</a>
+    <a class="sidebar-item" href="#"><i class="fa-solid fa-city"></i> Urbano</a>
+    <a class="sidebar-item" href="#"><i class="fa-solid fa-leaf"></i> Naturaleza</a>
+    <a class="sidebar-item" href="#"><i class="fa-solid fa-utensils"></i> Gastronomía</a>
+    <div class="sidebar-divider"></div>
+    <a class="sidebar-item" href="#"><i class="fa-solid fa-gear"></i> Ajustes</a>
+  </aside>
+
+  <main class="feed">
+    <div class="stats-bar">
+      <div class="stat-item"><span class="stat-num">12.4k</span><span class="stat-label">Fotos hoy</span></div>
+      <div class="stat-item"><span class="stat-num">3.8k</span><span class="stat-label">Fotógrafos</span></div>
+      <div class="stat-item"><span class="stat-num">847</span><span class="stat-label">Nuevas hoy</span></div>
+      <div class="stat-item"><span class="stat-num">98</span><span class="stat-label">Países</span></div>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active">Todo</button>
+      <button class="filter-btn">Destacado</button>
+      <button class="filter-btn">Paisaje</button>
+      <button class="filter-btn">Retrato</button>
+      <button class="filter-btn">Urbano</button>
+      <button class="filter-btn">Naturaleza</button>
+      <button class="filter-btn">Macro</button>
+    </div>
+
+    <div class="masonry">
+
+      <div class="photo-card">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=500&q=80" alt="Montaña al amanecer" loading="lazy">
+        <div class="photo-overlay">
+          <div class="photo-meta">
+            <div class="photo-author">
+              <div class="author-avatar" style="background:#3a8c7e;">AP</div>
+              <span class="author-name">Ana Pérez</span>
+            </div>
+            <div class="photo-actions">
+              <button class="action-btn liked" onclick="toggleLike(this)"><i class="fa-solid fa-heart"></i> 284</button>
+              <button class="action-btn"><i class="fa-solid fa-bookmark"></i></button>
+            </div>
+          </div>
+        </div>
+        <span class="photo-badge">Destacada</span>
+      </div>
+
+      <div class="photo-card">
+        <img src="https://images.unsplash.com/photo-1531804055935-76f44d7c3621?w=500&q=80" alt="Retrato urbano" loading="lazy">
+        <div class="photo-overlay">
+          <div class="photo-meta">
+            <div class="photo-author">
+              <div class="author-avatar" style="background:#d4735e;">LM</div>
+              <span class="author-name">Luis Mora</span>
+            </div>
+            <div class="photo-actions">
+              <button class="action-btn" onclick="toggleLike(this)"><i class="fa-regular fa-heart"></i> 192</button>
+              <button class="action-btn"><i class="fa-solid fa-bookmark"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=500&q=80" alt="Bosque" loading="lazy">
+        <div class="photo-overlay">
+          <div class="photo-meta">
+            <div class="photo-author">
+              <div class="author-avatar" style="background:#6b9e5e;">CR</div>
+              <span class="author-name">Carlos R.</span>
+            </div>
+            <div class="photo-actions">
+              <button class="action-btn" onclick="toggleLike(this)"><i class="fa-regular fa-heart"></i> 531</button>
+              <button class="action-btn"><i class="fa-solid fa-bookmark"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=500&q=80" alt="Ciudad" loading="lazy">
+        <div class="photo-overlay">
+          <div class="photo-meta">
+            <div class="photo-author">
+              <div class="author-avatar" style="background:#7a6abf;">MV</div>
+              <span class="author-name">María V.</span>
+            </div>
+            <div class="photo-actions">
+              <button class="action-btn" onclick="toggleLike(this)"><i class="fa-regular fa-heart"></i> 317</button>
+              <button class="action-btn"><i class="fa-solid fa-bookmark"></i></button>
+            </div>
+          </div>
+        </div>
+        <span class="photo-badge new-badge">Nuevo</span>
+      </div>
+
+      <div class="photo-card">
+        <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=500&q=80" alt="Naturaleza" loading="lazy">
+        <div class="photo-overlay">
+          <div class="photo-meta">
+            <div class="photo-author">
+              <div class="author-avatar" style="background:#c4914a;">JL</div>
+              <span class="author-name">Julia L.</span>
+            </div>
+            <div class="photo-actions">
+              <button class="action-btn" onclick="toggleLike(this)"><i class="fa-regular fa-heart"></i> 89</button>
+              <button class="action-btn"><i class="fa-solid fa-bookmark"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <img src="https://images.unsplash.com/photo-1519125323398-675f0ddb6308?w=500&q=80" alt="Retrato" loading="lazy">
+        <div class="photo-overlay">
+          <div class="photo-meta">
+            <div class="photo-author">
+              <div class="author-avatar" style="background:#d4735e;">RQ</div>
+              <span class="author-name">Roberto Q.</span>
+            </div>
+            <div class="photo-actions">
+              <button class="action-btn" onclick="toggleLike(this)"><i class="fa-regular fa-heart"></i> 413</button>
+              <button class="action-btn"><i class="fa-solid fa-bookmark"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <aside class="sidebar-right">
+
+    <div class="widget-card">
+      <div class="widget-title">Tendencias</div>
+      <div class="tag-list">
+        <div class="tag-row"><span class="tag-name"><span>#</span>LuzDorada</span><span class="tag-count">4.2k fotos</span></div>
+        <div class="tag-row"><span class="tag-name"><span>#</span>Urbex2025</span><span class="tag-count">3.8k fotos</span></div>
+        <div class="tag-row"><span class="tag-name"><span>#</span>MacroWorld</span><span class="tag-count">2.1k fotos</span></div>
+        <div class="tag-row"><span class="tag-name"><span>#</span>RetratosIA</span><span class="tag-count">1.9k fotos</span></div>
+        <div class="tag-row"><span class="tag-name"><span>#</span>AguaLarga</span><span class="tag-count">1.4k fotos</span></div>
+      </div>
+    </div>
+
+    <div class="widget-card">
+      <div class="widget-title">Fotógrafos destacados</div>
+      <div class="suggest-list">
+        <div class="suggest-row">
+          <div class="suggest-info">
+            <div class="suggest-avatar" style="background:#3a8c7e;">NF</div>
+            <div><div class="suggest-name">Nadia Flores</div><div class="suggest-specialty">Paisaje · 12.4k seguidores</div></div>
+          </div>
+          <button class="btn-follow" onclick="toggleFollow(this)">Seguir</button>
+        </div>
+        <div class="suggest-row">
+          <div class="suggest-info">
+            <div class="suggest-avatar" style="background:#7a6abf;">DK</div>
+            <div><div class="suggest-name">Diego Kano</div><div class="suggest-specialty">Retrato · 8.9k seguidores</div></div>
+          </div>
+          <button class="btn-follow" onclick="toggleFollow(this)">Seguir</button>
+        </div>
+        <div class="suggest-row">
+          <div class="suggest-info">
+            <div class="suggest-avatar" style="background:#6b9e5e;">SB</div>
+            <div><div class="suggest-name">Sofia Brun</div><div class="suggest-specialty">Urbano · 6.2k seguidores</div></div>
+          </div>
+          <button class="btn-follow following" onclick="toggleFollow(this)">Siguiendo</button>
+        </div>
+        <div class="suggest-row">
+          <div class="suggest-info">
+            <div class="suggest-avatar" style="background:#c4914a;">EH</div>
+            <div><div class="suggest-name">Emilio H.</div><div class="suggest-specialty">Naturaleza · 5.1k seguidores</div></div>
+          </div>
+          <button class="btn-follow" onclick="toggleFollow(this)">Seguir</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="widget-card" style="border-color:#e8d5d0;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:0.75rem;">
+        <i class="fa-solid fa-trophy" style="color:var(--accent);font-size:0.9rem;"></i>
+        <div class="widget-title" style="margin:0;">Reto semanal</div>
+      </div>
+      <p style="font-size:0.83rem;color:var(--muted);line-height:1.65;margin-bottom:0.25rem;">
+        <strong style="color:var(--accent);font-weight:500;">"Sombras y luz"</strong> — Captura el contraste entre sombra y luz natural. Termina en 3 días.
+      </p>
+      <div class="challenge-bar"><div class="challenge-fill"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--muted);">
+        <span>1,240 participantes</span><span>68% completado</span>
+      </div>
+      <button class="submit-btn" style="margin-top:0.85rem;padding:8px;" onclick="showToast('¡Inscrito al reto semanal!')">Participar</button>
+    </div>
+
+  </aside>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Publicar fotografía</span>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="upload-zone" onclick="showToast('Selecciona un archivo desde tu dispositivo')">
+      <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up" style="color:var(--accent)"></i></div>
+      <div class="upload-text">Arrastra tu foto aquí o <strong>haz clic para explorar</strong><br><span style="font-size:0.73rem;">JPG, RAW, PNG · Máx. 50 MB</span></div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Título</label>
+      <input type="text" class="form-input" placeholder="Dale un nombre a tu fotografía">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Descripción</label>
+      <textarea class="form-input" rows="2" placeholder="Cuéntanos el momento detrás de esta foto..."></textarea>
+    </div>
+    <div class="form-row-2">
+      <div>
+        <label class="form-label">Categoría</label>
+        <select class="form-input"><option>Paisaje</option><option>Retrato</option><option>Urbano</option><option>Naturaleza</option><option>Macro</option></select>
+      </div>
+      <div>
+        <label class="form-label">Licencia</label>
+        <select class="form-input"><option>Todos los derechos</option><option>Creative Commons</option><option>Uso libre</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Etiquetas</label>
+      <input type="text" class="form-input" placeholder="#paisaje #amanecer #naturaleza">
+    </div>
+    <button class="submit-btn" onclick="closeModal();showToast('¡Fotografía publicada con éxito!')">Publicar fotografía</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function openModal(){document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal()});
+function toggleLike(btn){
+  const icon=btn.querySelector('i');
+  const isSolid=icon.classList.contains('fa-solid');
+  let count=parseInt(btn.textContent.trim().replace(/\D/g,''));
+  if(isSolid){icon.classList.replace('fa-solid','fa-regular');btn.classList.remove('liked');count--;}
+  else{icon.classList.replace('fa-regular','fa-solid');btn.classList.add('liked');count++;}
+  btn.innerHTML=`<i class="${icon.className}"></i> ${count}`;
+}
+function toggleFollow(btn){
+  if(btn.classList.contains('following')){btn.classList.remove('following');btn.textContent='Seguir';}
+  else{btn.classList.add('following');btn.textContent='Siguiendo';showToast('Ahora sigues a este fotógrafo');}
+}
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
